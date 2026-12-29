@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">แผนงบเงินเดือน <span id="headerIncome">14,550</span> ฿/เดือน</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V1.0.1</p>
         </div>
       </div>
 
@@ -92,8 +92,12 @@
         </button>
       </nav>
 
-      <!-- Month Switcher -->
-      <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
+      <!-- Header Right: Quick Refresh Sync + Month Switcher -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="headerRefreshBtn" title="รีเฟรชซิงก์ข้อมูลจาก Google Sheets" class="p-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 transition flex items-center justify-center">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
         <button id="prevMonthBtn" title="เดือนก่อนหน้า" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
@@ -101,6 +105,7 @@
         <button id="nextMonthBtn" title="เดือนถัดไป" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
+        </div>
       </div>
     </div>
   </header>
@@ -521,8 +526,9 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="cfgIncome" class="block text-xs font-semibold text-slate-600 mb-1">เงินเดือนสุทธิเข้าบัญชี (บาท)</label>
+            <label for="cfgIncome" class="block text-xs font-semibold text-slate-600 mb-1">เงินเดือนสุทธิเดือน <span id="cfgIncomeMonthLabel" class="text-teal-700 font-bold">ม.ค. 2570</span> (บาท)</label>
             <input id="cfgIncome" type="number" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <p class="text-[11px] text-slate-400 mt-1">บันทึกเฉพาะเดือนนี้ — เดือนอื่นจะไม่เปลี่ยนตาม (เปลี่ยนเดือนที่มุมขวาบน)</p>
           </div>
           <div class="p-3 rounded-xl bg-teal-50 border border-teal-100 flex flex-col justify-center">
             <span class="text-[11px] text-teal-700 font-medium">เป้าหมายเงินออมตามงบ</span>
@@ -667,6 +673,9 @@
     const DEFAULT_STATE = {
       activeMonth: '2027-01',
       incomeTarget: 14550.00,
+      monthlyIncomes: {
+        '2027-01': 14550.00
+      },
       sync: {
         url: '',
         pin: '1455',
@@ -724,6 +733,7 @@
           if (parsed && parsed.budgets && Array.isArray(parsed.transactions)) {
             if (!parsed.goals) parsed.goals = clone(DEFAULT_STATE.goals);
             if (!parsed.sync) parsed.sync = clone(DEFAULT_STATE.sync);
+            if (!parsed.monthlyIncomes) parsed.monthlyIncomes = { [parsed.activeMonth || '2027-01']: Number(parsed.incomeTarget || 14550) };
             return parsed;
           }
         }
@@ -804,6 +814,24 @@
     function getCategoryMeta(type, key) {
       const list = CATEGORIES[type] || CATEGORIES.expense;
       return list.find(c => c.key === key) || { key, label: key, color: '#64748b', icon: 'tag' };
+    }
+
+    function getActiveMonthIncome(ym = state.activeMonth) {
+      if (state.monthlyIncomes && Object.prototype.hasOwnProperty.call(state.monthlyIncomes, ym)) {
+        return Number(state.monthlyIncomes[ym] || 0);
+      }
+      return Number(state.incomeTarget || 14550);
+    }
+
+    function buildConfigPayload() {
+      return {
+        incomeTarget: state.incomeTarget,
+        monthlyIncomes: state.monthlyIncomes || {},
+        activeMonthIncome: getActiveMonthIncome(state.activeMonth),
+        budgets: state.budgets,
+        goals: state.goals,
+        recurring: state.recurring
+      };
     }
 
     function getMonthTransactions() {
@@ -898,10 +926,10 @@
       }
     }
 
-    async function cloudPull() {
+    async function cloudPull(silent = false) {
       const sync = state.sync || {};
       if (!sync.url || !sync.url.startsWith('https://')) {
-        showToast('กรุณากรอก Web App URL (https://...) ก่อน');
+        if (!silent) showToast('กรุณากรอก Web App URL (https://...) ในแท็บงบประมาณก่อน');
         return;
       }
       try {
@@ -912,11 +940,12 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
-        if (Array.isArray(data.transactions) && data.transactions.length > 0) {
+        if (Array.isArray(data.transactions)) {
           state.transactions = data.transactions;
         }
         if (data.config) {
           if (data.config.incomeTarget) state.incomeTarget = Number(data.config.incomeTarget);
+          if (data.config.monthlyIncomes) state.monthlyIncomes = { ...(state.monthlyIncomes || {}), ...data.config.monthlyIncomes };
           if (data.config.budgets) state.budgets = data.config.budgets;
           if (data.config.goals) state.goals = { ...state.goals, ...data.config.goals };
           if (Array.isArray(data.config.recurring)) state.recurring = data.config.recurring;
@@ -924,15 +953,16 @@
         state.sync.lastSyncedAt = data.syncedAt || new Date().toISOString();
         saveState();
         renderAll();
-        showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${state.transactions.length} รายการ)`);
+        if (!silent) showToast(`ซิงก์ข้อมูลจาก Sheets แล้ว (${state.transactions.length} รายการ)`);
       } catch (err) {
         updateSyncStatusUI();
-        showToast(`เชื่อมต่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL/PIN'}`);
+        if (!silent) showToast(`เชื่อมต่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL/PIN'}`);
       }
     }
 
     function renderAll() {
-      document.getElementById('headerIncome').textContent = fmtInt(state.incomeTarget);
+      document.getElementById('headerIncome').textContent = fmtInt(getActiveMonthIncome());
+      document.getElementById('headerMonthShort').textContent = monthLabel(state.activeMonth);
       updateSyncStatusUI();
       document.getElementById('currentMonthLabel').textContent = monthLabel(state.activeMonth);
       document.getElementById('historyMonthName').textContent = monthLabel(state.activeMonth);
@@ -1092,7 +1122,8 @@
       const savingsRate = totalIncome > 0 ? (balance / totalIncome) * 100 : 0;
 
       const totalBudget = Object.values(state.budgets).reduce((s, v) => s + Number(v || 0), 0);
-      const targetSavings = state.incomeTarget - totalBudget;
+      const monthIncomePlan = getActiveMonthIncome();
+      const targetSavings = monthIncomePlan - totalBudget;
 
       const catSpent = {};
       CATEGORIES.expense.forEach(c => { catSpent[c.key] = 0; });
@@ -1405,7 +1436,8 @@
     }
 
     function renderBudgetSettings() {
-      document.getElementById('cfgIncome').value = state.incomeTarget;
+      document.getElementById('cfgIncomeMonthLabel').textContent = monthLabel(state.activeMonth);
+      document.getElementById('cfgIncome').value = getActiveMonthIncome();
       const sync = state.sync || { url: '', pin: '1455' };
       document.getElementById('syncUrlInput').value = sync.url || '';
       document.getElementById('syncPinInput').value = sync.pin || '1455';
@@ -1456,27 +1488,30 @@
 
     function seedRecurringForActiveMonth() {
       const existing = getMonthTransactions();
-      let added = 0;
+      const addedTxs = [];
       state.recurring.forEach(r => {
-        const exists = existing.some(t => t.title === r.title && t.type === r.type && Number(t.amount) === Number(r.amount));
+        const useAmount = (r.type === 'income' && r.category === 'เงินเดือน') ? getActiveMonthIncome() : Number(r.amount);
+        const exists = existing.some(t => t.title === r.title && t.type === r.type);
         if (!exists) {
-          state.transactions.push({
+          const newTx = {
             id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             date: `${state.activeMonth}-01`,
             type: r.type,
             category: r.category,
             title: r.title,
-            amount: Number(r.amount),
+            amount: useAmount,
             method: r.method || 'เงินโอน',
             note: 'รายการประจำเดือน'
-          });
-          added++;
+          };
+          state.transactions.push(newTx);
+          addedTxs.push(newTx);
         }
       });
-      if (added > 0) {
+      if (addedTxs.length > 0) {
         saveState();
         renderAll();
-        showToast(`เพิ่มรายการประจำเดือนนี้แล้ว ${added} รายการ`);
+        cloudPost({ action: 'push_all', transactions: addedTxs, config: buildConfigPayload() });
+        showToast(`เพิ่มรายการประจำ ${monthLabel(state.activeMonth)} แล้ว ${addedTxs.length} รายการ`);
       } else {
         showToast('เดือนนี้มีรายการประจำครบแล้ว');
       }
@@ -1545,6 +1580,7 @@
         state.goals.emergencyCurrent = Number(state.goals.emergencyCurrent || 0) + addAmt;
         saveState();
         renderAll();
+        cloudPost({ action: 'save_config', config: buildConfigPayload() });
         showToast(`เพิ่มเงินสำรอง +${fmtInt(addAmt)} ฿ แล้ว`);
       });
     });
@@ -1555,6 +1591,7 @@
       state.goals.emergencyCurrent = val;
       saveState();
       renderAll();
+      cloudPost({ action: 'save_config', config: buildConfigPayload() });
       showToast('อัปเดตยอดเงินสำรองเรียบร้อย');
     });
 
@@ -1708,15 +1745,16 @@
     document.getElementById('budgetConfigInputs').addEventListener('input', updateBudgetPreview);
 
     document.getElementById('saveBudgetBtn').addEventListener('click', () => {
-      const inc = Number(document.getElementById('cfgIncome').value || 0);
-      state.incomeTarget = inc;
+      const inc = Math.max(0, Number(document.getElementById('cfgIncome').value || 0));
+      if (!state.monthlyIncomes) state.monthlyIncomes = {};
+      state.monthlyIncomes[state.activeMonth] = inc;
       document.querySelectorAll('.budget-cfg-input').forEach(inp => {
         state.budgets[inp.dataset.budgetKey] = Math.max(0, Number(inp.value || 0));
       });
       saveState();
       renderAll();
-      cloudPost({ action: 'save_config', config: { incomeTarget: state.incomeTarget, budgets: state.budgets, goals: state.goals, recurring: state.recurring } });
-      showToast('บันทึกงบประมาณเรียบร้อย');
+      cloudPost({ action: 'save_config', config: buildConfigPayload() });
+      showToast(`บันทึกงบและเงินเดือน ${monthLabel(state.activeMonth)} แล้ว`);
     });
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
@@ -1797,7 +1835,7 @@
       const res = await cloudPost({
         action: 'push_all',
         transactions: state.transactions,
-        config: { incomeTarget: state.incomeTarget, budgets: state.budgets, goals: state.goals, recurring: state.recurring }
+        config: buildConfigPayload()
       });
       if (res && res.ok) {
         showToast(`ส่งข้อมูลขึ้น Google Sheets สำเร็จ (เพิ่มใหม่ ${res.added || 0} รายการ)`);
@@ -1811,6 +1849,15 @@
       showToast('ยกเลิกการเชื่อมต่อ Sheets แล้ว');
     });
 
+    document.getElementById('headerRefreshBtn').addEventListener('click', () => {
+      if (state.sync && state.sync.url && state.sync.url.startsWith('https://')) {
+        cloudPull(false);
+      } else {
+        switchTab('budget');
+        showToast('กรุณากรอก Web App URL เพื่อเปิดซิงก์ก่อน');
+      }
+    });
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1820,6 +1867,16 @@
     const todayIso = new Date().toISOString().slice(0, 10);
     document.getElementById('txDate').value = todayIso.startsWith(state.activeMonth) ? todayIso : `${state.activeMonth}-01`;
     renderAll();
+
+    // Auto-pull latest data from Google Sheets on open & when returning to the app
+    if (state.sync && state.sync.url && state.sync.url.startsWith('https://')) {
+      cloudPull(true);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.sync && state.sync.url && state.sync.url.startsWith('https://')) {
+        cloudPull(true);
+      }
+    });
   </script>
 </body>
 </html>
