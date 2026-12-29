@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V1.0.2</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V1.0.3</p>
         </div>
       </div>
 
@@ -917,11 +917,24 @@
       if (!sync.url || !sync.url.startsWith('https://')) return null;
       try {
         updateSyncStatusUI('กำลังซิงก์...');
-        const resp = await fetch(sync.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, pin: sync.pin || '' })
-        });
+        const sep = sync.url.includes('?') ? '&' : '?';
+        const { action, ...rest } = payload;
+        const encodedData = encodeURIComponent(JSON.stringify(rest));
+        let resp;
+        // Use GET for standard writes so Safari/iPhone never hit GAS 302 POST CORS failure
+        if (action !== 'push_all' && encodedData.length <= 1800) {
+          resp = await fetch(
+            `${sync.url}${sep}pin=${encodeURIComponent(sync.pin || '')}&action=${encodeURIComponent(action)}&data=${encodedData}&t=${Date.now()}`,
+            { method: 'GET', redirect: 'follow' }
+          );
+        } else {
+          resp = await fetch(sync.url, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ ...payload, pin: sync.pin || '' })
+          });
+        }
         const data = await resp.json();
         if (!data || !data.ok) {
           throw new Error((data && data.error) || 'ซิงก์ไม่สำเร็จ');
@@ -932,7 +945,8 @@
         return data;
       } catch (err) {
         updateSyncStatusUI();
-        showToast('ซิงก์ไม่สำเร็จ (เก็บในเครื่องไว้ให้แล้ว)');
+        const msg = err && err.message ? err.message : '';
+        showToast(msg && msg.includes('PIN') ? 'PIN ไม่ถูกต้อง — ตรวจในแท็บงบประมาณ' : 'ซิงก์ไม่สำเร็จ (เก็บในเครื่องไว้ให้แล้ว)');
         return null;
       }
     }
