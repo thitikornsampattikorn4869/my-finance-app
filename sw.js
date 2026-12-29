@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-finance-pwa-v1.0.3';
+const CACHE_NAME = 'personal-finance-pwa-v2.0.0';
 const ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   event.respondWith(
-    fetch(event.request).then(resp => {
+    fetch(event.request, { cache: 'no-store' }).then(resp => {
       if (resp && resp.status === 200 && event.request.method === 'GET') {
         const clone = resp.clone();
         caches.open(CACHE_NAME).then(c => c.put(event.request, clone));

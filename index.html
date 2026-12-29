@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V1.0.3</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.0.0</p>
         </div>
       </div>
 
@@ -331,7 +331,10 @@
     <section id="tab-history" class="hidden space-y-4">
       <div class="card p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-slate-900">ประวัติรายการเดือน <span id="historyMonthName">ม.ค. 2570</span></h2>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">ประวัติรายการเดือน <span id="historyMonthName">ม.ค. 2570</span></h2>
+            <div id="historyMonthChips" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+          </div>
           <div class="flex flex-wrap gap-2">
             <button id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold flex items-center gap-1.5 transition">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> ส่งออก CSV
@@ -680,7 +683,9 @@
       sync: {
         url: '',
         pin: '1455',
-        lastSyncedAt: ''
+        lastSyncedAt: '',
+        pendingUpserts: {},
+        pendingDeletes: []
       },
       goals: {
         emergencyCurrent: 0.00,
@@ -744,6 +749,8 @@
           if (parsed && parsed.budgets && Array.isArray(parsed.transactions)) {
             if (!parsed.goals) parsed.goals = clone(DEFAULT_STATE.goals);
             if (!parsed.sync) parsed.sync = clone(DEFAULT_STATE.sync);
+            if (!parsed.sync.pendingUpserts) parsed.sync.pendingUpserts = {};
+            if (!Array.isArray(parsed.sync.pendingDeletes)) parsed.sync.pendingDeletes = [];
             if (!parsed.monthlyIncomes) parsed.monthlyIncomes = { [parsed.activeMonth || '2027-01']: Number(parsed.incomeTarget || 14550) };
             return parsed;
           }
@@ -912,11 +919,59 @@
       }
     }
 
-    async function cloudPost(payload) {
-      const sync = state.sync || {};
+    function applyCloudSnapshot(data, silent = true) {
+      ensurePendingContainers();
+      if (Array.isArray(data.transactions)) {
+        const pendingDelSet = new Set(state.sync.pendingDeletes || []);
+        const mergedMap = new Map();
+        data.transactions.forEach(t => {
+          if (t && t.id && !pendingDelSet.has(t.id)) {
+            mergedMap.set(t.id, { ...t, date: String(t.date || '').slice(0, 10), amount: Number(t.amount || 0) });
+          }
+        });
+        Object.values(state.sync.pendingUpserts || {}).forEach(t => {
+          if (t && t.id) mergedMap.set(t.id, t);
+        });
+        state.transactions = Array.from(mergedMap.values());
+      }
+      if (data.config) {
+        if (data.config.incomeTarget) state.incomeTarget = Number(data.config.incomeTarget);
+        if (data.config.monthlyIncomes) state.monthlyIncomes = { ...(state.monthlyIncomes || {}), ...data.config.monthlyIncomes };
+        if (data.config.budgets) state.budgets = data.config.budgets;
+        if (data.config.goals) state.goals = { ...state.goals, ...data.config.goals };
+        if (Array.isArray(data.config.recurring)) state.recurring = data.config.recurring;
+      }
+      state.sync.lastSyncedAt = data.syncedAt || new Date().toISOString();
+      state.sync.apiVersion = data.version || '';
+      saveState();
+      if (!silent || (activeTab !== 'add' && activeTab !== 'budget')) {
+        renderAll();
+      } else {
+        updateSyncStatusUI();
+      }
+    }
+
+    function ensurePendingContainers() {
+      if (!state.sync) state.sync = clone(DEFAULT_STATE.sync);
+      if (!state.sync.pendingUpserts) state.sync.pendingUpserts = {};
+      if (!Array.isArray(state.sync.pendingDeletes)) state.sync.pendingDeletes = [];
+    }
+
+    async function cloudPost(payload, opts = {}) {
+      ensurePendingContainers();
+      const sync = state.sync;
+      if (payload.action === 'upsert_tx' && payload.tx && payload.tx.id) {
+        sync.pendingUpserts[payload.tx.id] = clone(payload.tx);
+        sync.pendingDeletes = sync.pendingDeletes.filter(id => id !== payload.tx.id);
+        saveState();
+      } else if (payload.action === 'delete_tx' && payload.id) {
+        delete sync.pendingUpserts[payload.id];
+        if (!sync.pendingDeletes.includes(payload.id)) sync.pendingDeletes.push(payload.id);
+        saveState();
+      }
       if (!sync.url || !sync.url.startsWith('https://')) return null;
       try {
-        updateSyncStatusUI('กำลังซิงก์...');
+        if (!opts.silent) updateSyncStatusUI('กำลังซิงก์...');
         const sep = sync.url.includes('?') ? '&' : '?';
         const { action, ...rest } = payload;
         const encodedData = encodeURIComponent(JSON.stringify(rest));
@@ -939,15 +994,43 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || 'ซิงก์ไม่สำเร็จ');
         }
-        state.sync.lastSyncedAt = new Date().toISOString();
-        saveState();
-        updateSyncStatusUI();
+        if (action === 'upsert_tx' && payload.tx && payload.tx.id) {
+          delete sync.pendingUpserts[payload.tx.id];
+        } else if (action === 'delete_tx' && payload.id) {
+          sync.pendingDeletes = sync.pendingDeletes.filter(id => id !== payload.id);
+        } else if (action === 'push_all' && Array.isArray(payload.transactions)) {
+          payload.transactions.forEach(t => { if (t && t.id) delete sync.pendingUpserts[t.id]; });
+        }
+        if (data.version && data.version !== '2.0.0' && !opts.silent) {
+          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.0.0`);
+        }
+        if (Array.isArray(data.transactions)) {
+          applyCloudSnapshot(data, true);
+        } else {
+          state.sync.lastSyncedAt = data.syncedAt || new Date().toISOString();
+          saveState();
+          updateSyncStatusUI();
+        }
         return data;
       } catch (err) {
         updateSyncStatusUI();
-        const msg = err && err.message ? err.message : '';
-        showToast(msg && msg.includes('PIN') ? 'PIN ไม่ถูกต้อง — ตรวจในแท็บงบประมาณ' : 'ซิงก์ไม่สำเร็จ (เก็บในเครื่องไว้ให้แล้ว)');
+        if (!opts.silent) {
+          const msg = err && err.message ? err.message : '';
+          showToast(msg && msg.includes('PIN') ? 'PIN ไม่ถูกต้อง — ตรวจในแท็บงบประมาณ' : 'ซิงก์ไม่สำเร็จ (เก็บในเครื่องไว้ให้แล้ว)');
+        }
         return null;
+      }
+    }
+
+    async function flushPendingSync() {
+      ensurePendingContainers();
+      const upserts = Object.values(state.sync.pendingUpserts || {});
+      for (const tx of upserts) {
+        await cloudPost({ action: 'upsert_tx', tx }, { silent: true });
+      }
+      const deletes = [...(state.sync.pendingDeletes || [])];
+      for (const id of deletes) {
+        await cloudPost({ action: 'delete_tx', id }, { silent: true });
       }
     }
 
@@ -958,6 +1041,7 @@
 
     async function cloudPull(silent = false) {
       if (isSyncing) return;
+      ensurePendingContainers();
       const sync = state.sync || {};
       if (!sync.url || !sync.url.startsWith('https://')) {
         if (!silent) showToast('กรุณากรอก Web App URL (https://...) ในแท็บงบประมาณก่อน');
@@ -967,31 +1051,20 @@
       setRefreshSpin(true);
       try {
         if (!silent) updateSyncStatusUI('กำลังดึงข้อมูล...');
+        // Push any locally unsynced changes first so refresh NEVER wipes them
+        await flushPendingSync();
         const sep = sync.url.includes('?') ? '&' : '?';
         const resp = await fetch(`${sync.url}${sep}pin=${encodeURIComponent(sync.pin || '')}&t=${Date.now()}`);
         const data = await resp.json();
         if (!data || !data.ok) {
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
-        if (Array.isArray(data.transactions)) {
-          state.transactions = data.transactions;
+        if (!data.version || data.version !== '2.0.0') {
+          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.0.0`);
         }
-        if (data.config) {
-          if (data.config.incomeTarget) state.incomeTarget = Number(data.config.incomeTarget);
-          if (data.config.monthlyIncomes) state.monthlyIncomes = { ...(state.monthlyIncomes || {}), ...data.config.monthlyIncomes };
-          if (data.config.budgets) state.budgets = data.config.budgets;
-          if (data.config.goals) state.goals = { ...state.goals, ...data.config.goals };
-          if (Array.isArray(data.config.recurring)) state.recurring = data.config.recurring;
-        }
-        state.sync.lastSyncedAt = data.syncedAt || new Date().toISOString();
-        saveState();
-        // Avoid resetting form inputs if user is typing during silent background sync
-        if (!silent || (activeTab !== 'add' && activeTab !== 'budget')) {
-          renderAll();
-        } else {
-          updateSyncStatusUI();
-        }
-        if (!silent) showToast(`ซิงก์ข้อมูลล่าสุดแล้ว (${state.transactions.length} รายการ)`);
+        applyCloudSnapshot(data, silent);
+        const curMonthCount = getMonthTransactions().length;
+        if (!silent) showToast(`ซิงก์ V${data.version || '?'} สำเร็จ • ทั้งหมด ${state.transactions.length} รายการ (เดือนนี้ ${curMonthCount})`);
       } catch (err) {
         updateSyncStatusUI();
         if (!silent) showToast(`เชื่อมต่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL/PIN'}`);
@@ -1445,7 +1518,34 @@
       if (keys.includes(prev)) sel.value = prev;
     }
 
+    function renderHistoryMonthChips() {
+      const box = document.getElementById('historyMonthChips');
+      if (!box) return;
+      const counts = {};
+      state.transactions.forEach(t => {
+        const ym = String(t.date || '').slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym)) counts[ym] = (counts[ym] || 0) + 1;
+      });
+      const months = Object.keys(counts).sort();
+      if (months.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = months.map(ym => {
+        const active = ym === state.activeMonth;
+        return `<button type="button" data-jump-month="${ym}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold transition ${active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${monthLabel(ym)} (${counts[ym]})</button>`;
+      }).join('');
+      box.querySelectorAll('[data-jump-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeMonth = btn.dataset.jumpMonth;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
     function renderHistory() {
+      renderHistoryMonthChips();
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const fType = document.getElementById('filterType').value;
       const fCat = document.getElementById('filterCategory').value;
@@ -1535,7 +1635,7 @@
         const exists = existing.some(t => t.title === r.title && t.type === r.type);
         if (!exists) {
           const newTx = {
-            id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            id: `rec_${state.activeMonth}_${r.id}`,
             date: `${state.activeMonth}-01`,
             type: r.type,
             category: r.category,
@@ -1551,6 +1651,9 @@
       if (addedTxs.length > 0) {
         saveState();
         renderAll();
+        ensurePendingContainers();
+        addedTxs.forEach(t => { state.sync.pendingUpserts[t.id] = clone(t); });
+        saveState();
         cloudPost({ action: 'push_all', transactions: addedTxs, config: buildConfigPayload() });
         showToast(`เพิ่มรายการประจำ ${monthLabel(state.activeMonth)} แล้ว ${addedTxs.length} รายการ`);
       } else {
