@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V1.0.1</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V1.0.2</p>
         </div>
       </div>
 
@@ -94,8 +94,9 @@
 
       <!-- Header Right: Quick Refresh Sync + Month Switcher -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="headerRefreshBtn" title="รีเฟรชซิงก์ข้อมูลจาก Google Sheets" class="p-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 transition flex items-center justify-center">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        <button type="button" id="headerRefreshBtn" title="รีเฟรชซิงก์ข้อมูลจาก Google Sheets" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-700 border border-teal-200/70 transition flex items-center gap-1 text-xs font-semibold">
+          <i id="headerRefreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>รีเฟรช</span>
         </button>
         <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
         <button id="prevMonthBtn" title="เดือนก่อนหน้า" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition">
@@ -720,6 +721,16 @@
     let barChart = null;
     let donutChart = null;
     let confirmCallback = null;
+    let isSyncing = false;
+    let autoSyncTimer = null;
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function clone(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -855,7 +866,7 @@
         if (!document.getElementById('editTxId').value) {
           const dateEl = document.getElementById('txDate');
           if (!dateEl.value || !dateEl.value.startsWith(state.activeMonth)) {
-            const today = new Date().toISOString().slice(0, 10);
+            const today = getLocalTodayIso();
             dateEl.value = today.startsWith(state.activeMonth) ? today : `${state.activeMonth}-01`;
           }
         }
@@ -926,16 +937,24 @@
       }
     }
 
+    function setRefreshSpin(spinning) {
+      const icon = document.getElementById('headerRefreshIcon');
+      if (icon) icon.classList.toggle('animate-spin', Boolean(spinning));
+    }
+
     async function cloudPull(silent = false) {
+      if (isSyncing) return;
       const sync = state.sync || {};
       if (!sync.url || !sync.url.startsWith('https://')) {
         if (!silent) showToast('กรุณากรอก Web App URL (https://...) ในแท็บงบประมาณก่อน');
         return;
       }
+      isSyncing = true;
+      setRefreshSpin(true);
       try {
-        updateSyncStatusUI('กำลังดึงข้อมูล...');
+        if (!silent) updateSyncStatusUI('กำลังดึงข้อมูล...');
         const sep = sync.url.includes('?') ? '&' : '?';
-        const resp = await fetch(`${sync.url}${sep}pin=${encodeURIComponent(sync.pin || '')}`);
+        const resp = await fetch(`${sync.url}${sep}pin=${encodeURIComponent(sync.pin || '')}&t=${Date.now()}`);
         const data = await resp.json();
         if (!data || !data.ok) {
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
@@ -952,11 +971,19 @@
         }
         state.sync.lastSyncedAt = data.syncedAt || new Date().toISOString();
         saveState();
-        renderAll();
-        if (!silent) showToast(`ซิงก์ข้อมูลจาก Sheets แล้ว (${state.transactions.length} รายการ)`);
+        // Avoid resetting form inputs if user is typing during silent background sync
+        if (!silent || (activeTab !== 'add' && activeTab !== 'budget')) {
+          renderAll();
+        } else {
+          updateSyncStatusUI();
+        }
+        if (!silent) showToast(`ซิงก์ข้อมูลล่าสุดแล้ว (${state.transactions.length} รายการ)`);
       } catch (err) {
         updateSyncStatusUI();
         if (!silent) showToast(`เชื่อมต่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL/PIN'}`);
+      } finally {
+        isSyncing = false;
+        setRefreshSpin(false);
       }
     }
 
@@ -1389,7 +1416,7 @@
       document.getElementById('txTitle').value = '';
       document.getElementById('txNote').value = '';
       document.getElementById('txMethod').value = 'เงินโอน';
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalTodayIso();
       document.getElementById('txDate').value = today.startsWith(state.activeMonth) ? today : `${state.activeMonth}-01`;
       formType = 'expense';
       selectedCategory = 'ค่าอาหาร';
@@ -1864,7 +1891,7 @@
       });
     }
     // Init
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = getLocalTodayIso();
     document.getElementById('txDate').value = todayIso.startsWith(state.activeMonth) ? todayIso : `${state.activeMonth}-01`;
     renderAll();
 
@@ -1877,6 +1904,13 @@
         cloudPull(true);
       }
     });
+
+    if (autoSyncTimer) clearInterval(autoSyncTimer);
+    autoSyncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && state.sync && state.sync.url && state.sync.url.startsWith('https://')) {
+        cloudPull(true);
+      }
+    }, 15000);
   </script>
 </body>
 </html>
