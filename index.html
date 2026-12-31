@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.0.2</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.1.0</p>
         </div>
       </div>
 
@@ -253,6 +253,41 @@
 
         <form id="txForm" class="space-y-4">
           <input type="hidden" id="editTxId" value="" />
+          <input type="hidden" id="txSlipUrl" value="" />
+
+          <!-- AI Slip & Receipt Scanner Card -->
+          <div class="p-3.5 rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/40 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+                  <i data-lucide="scan-line" class="w-4 h-4 text-teal-600"></i> อัปโหลดสลิป / ใบเสร็จ (AI อ่านให้อัตโนมัติ)
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">เลือกรูปหรือถ่ายรูปสลิป ระบบจะกรอกยอด วันที่ หมวดหมู่ และเก็บรูปลง Drive ให้อัตโนมัติ</p>
+              </div>
+              <label for="slipFileInput" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition shrink-0">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> เลือกรูป / ถ่ายรูป
+              </label>
+              <input id="slipFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div id="slipPreviewWrap" class="hidden flex flex-col sm:flex-row items-start sm:items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200">
+              <img id="slipPreviewImg" alt="ตัวอย่างสลิป" class="w-16 h-20 object-cover rounded-lg border border-slate-200 shrink-0 bg-slate-50" />
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <p id="slipStatusText" class="text-xs font-semibold text-slate-700 truncate">พร้อมอ่านสลิปด้วย AI</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="scanSlipBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI อ่านสลิป &amp; กรอกอัตโนมัติ
+                  </button>
+                  <a id="slipDriveLinkPreview" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold flex items-center gap-1 hover:bg-emerald-100 transition">
+                    <i data-lucide="external-link" class="w-3 h-3"></i> เปิดรูปใน Drive
+                  </a>
+                  <button type="button" id="removeSlipBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                    ลบรูป
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <!-- Type Toggle -->
           <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
@@ -666,6 +701,13 @@
             <label for="syncPinInput" class="block text-xs font-semibold text-slate-600 mb-1">รหัส PIN</label>
             <input id="syncPinInput" type="password" inputmode="numeric" placeholder="1455"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="sm:col-span-4">
+            <label for="syncGeminiKeyInput" class="block text-xs font-semibold text-slate-600 mb-1">
+              Gemini API Key สำหรับ AI อ่านสลิป (ฟรีจาก <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline">Google AI Studio</a> — เว้นว่างได้ถ้าใส่ไว้ใน Code.gs แล้ว)
+            </label>
+            <input id="syncGeminiKeyInput" type="password" placeholder="AIzaSy... (ไม่บังคับถ้าใส่ใน Code.gs แล้ว)"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
 
@@ -1121,7 +1163,7 @@
           payload.transactions.forEach(t => { if (t && t.id) delete sync.pendingUpserts[t.id]; });
         }
         if (data.version && !String(data.version || '').startsWith('2.') && !opts.silent) {
-          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.0.2`);
+          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.1.0`);
         }
         if (Array.isArray(data.transactions)) {
           applyCloudSnapshot(data, true);
@@ -1179,7 +1221,7 @@
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
         if (!data.version || !String(data.version || '').startsWith('2.')) {
-          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.0.2`);
+          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.1.0`);
         }
         applyCloudSnapshot(data, silent);
         const curMonthCount = getMonthTransactions().length;
@@ -1623,6 +1665,12 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            ${tx.slipUrl && String(tx.slipUrl).startsWith('https://') ? `
+              <a href="${escapeHtml(tx.slipUrl)}" target="_blank" rel="noopener noreferrer" title="เปิดดูรูปสลิปใน Google Drive"
+                class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-semibold flex items-center gap-1 transition">
+                <i data-lucide="image" class="w-3 h-3"></i> สลิป
+              </a>
+            ` : ''}
             <span class="text-sm font-bold tabular-nums ${isIncome ? 'text-emerald-600' : 'text-slate-900'}">
               ${isIncome ? '+' : '-'}${fmt(tx.amount)} ฿
             </span>
@@ -1670,7 +1718,126 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    let pendingSlipBase64 = '';
+    let pendingSlipMime = 'image/jpeg';
+
+    function clearSlipSelection() {
+      pendingSlipBase64 = '';
+      pendingSlipMime = 'image/jpeg';
+      const urlEl = document.getElementById('txSlipUrl');
+      if (urlEl) urlEl.value = '';
+      const fileEl = document.getElementById('slipFileInput');
+      if (fileEl) fileEl.value = '';
+      const wrap = document.getElementById('slipPreviewWrap');
+      if (wrap) wrap.classList.add('hidden');
+      const link = document.getElementById('slipDriveLinkPreview');
+      if (link) link.classList.add('hidden');
+    }
+
+    function compressImageFile(file, maxDim = 1200, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.onerror = () => reject(new Error('ไม่สามารถเปิดไฟล์รูปภาพได้'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function runSlipScan() {
+      const sync = state.sync || {};
+      if (!sync.url || !sync.url.startsWith('https://')) {
+        showToast('กรุณาเชื่อมต่อ Google Sheets Web App URL ในแท็บงบประมาณก่อน');
+        return;
+      }
+      if (!pendingSlipBase64) {
+        showToast('กรุณาเลือกรูปสลิปก่อน');
+        return;
+      }
+      const btn = document.getElementById('scanSlipBtn');
+      const statusEl = document.getElementById('slipStatusText');
+      btn.disabled = true;
+      statusEl.textContent = 'กำลังส่งให้ Gemini AI อ่านสลิปและบันทึกลง Drive...';
+      try {
+        const resp = await fetch(sync.url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'scan_slip',
+            pin: sync.pin || '',
+            geminiKey: sync.geminiKey || '',
+            imageBase64: pendingSlipBase64,
+            mimeType: pendingSlipMime,
+            saveToDrive: true
+          })
+        });
+        const data = await resp.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'AI อ่านสลิปไม่สำเร็จ');
+        }
+        const p = data.parsed || {};
+        if (p.type === 'income' || p.type === 'expense') {
+          setFormType(p.type);
+        }
+        if (p.amount && Number(p.amount) > 0) {
+          document.getElementById('txAmount').value = Number(p.amount).toFixed(2);
+        }
+        if (p.category) {
+          const validCats = (CATEGORIES[formType] || []).map(c => c.key);
+          if (validCats.includes(p.category)) {
+            selectedCategory = p.category;
+            renderAddFormChips();
+          }
+        }
+        if (p.title) document.getElementById('txTitle').value = p.title;
+        if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
+          document.getElementById('txDate').value = p.date;
+        }
+        if (p.method) {
+          const methodEl = document.getElementById('txMethod');
+          if ([...methodEl.options].some(o => o.value === p.method)) methodEl.value = p.method;
+        }
+        if (p.note) document.getElementById('txNote').value = p.note;
+        if (data.slipUrl) {
+          document.getElementById('txSlipUrl').value = data.slipUrl;
+          pendingSlipBase64 = '';
+          const link = document.getElementById('slipDriveLinkPreview');
+          link.href = data.slipUrl;
+          link.classList.remove('hidden');
+          statusEl.textContent = 'AI อ่านสลิปและบันทึกรูปลง Drive แล้ว ✓';
+        } else {
+          statusEl.textContent = 'AI อ่านสลิปสำเร็จ ✓';
+        }
+        showToast('AI อ่านสลิปเรียบร้อย! ตรวจข้อมูลแล้วกดบันทึกได้เลย');
+      } catch (err) {
+        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.1.0');
+        showToast(err.message || 'AI อ่านสลิปไม่สำเร็จ');
+      } finally {
+        btn.disabled = false;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
     function resetTxForm() {
+      clearSlipSelection();
       document.getElementById('editTxId').value = '';
       document.getElementById('formTitle').textContent = 'บันทึกรายรับ-รายจ่าย';
       document.getElementById('saveTxBtn').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> บันทึกรายการ';
@@ -1758,6 +1925,8 @@
       const sync = state.sync || { url: '', pin: '1455' };
       document.getElementById('syncUrlInput').value = sync.url || '';
       document.getElementById('syncPinInput').value = sync.pin || '1455';
+      const gkEl = document.getElementById('syncGeminiKeyInput');
+      if (gkEl) gkEl.value = sync.geminiKey || '';
       const container = document.getElementById('budgetConfigInputs');
       container.innerHTML = CATEGORIES.expense.map(cat => `
         <div>
@@ -2016,7 +2185,28 @@
       switchTab('history');
     });
 
-    document.getElementById('txForm').addEventListener('submit', e => {
+    document.getElementById('slipFileInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingSlipBase64 = compressed.base64;
+        pendingSlipMime = compressed.mimeType;
+        document.getElementById('txSlipUrl').value = '';
+        document.getElementById('slipPreviewImg').src = compressed.dataUrl;
+        document.getElementById('slipStatusText').textContent = 'เลือกรูปแล้ว — กด “AI อ่านสลิป” หรือกดบันทึกเพื่อแนบรูปลง Drive';
+        document.getElementById('slipDriveLinkPreview').classList.add('hidden');
+        document.getElementById('slipPreviewWrap').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        showToast(err.message || 'ไม่สามารถอ่านรูปภาพได้');
+      }
+    });
+
+    document.getElementById('scanSlipBtn').addEventListener('click', runSlipScan);
+    document.getElementById('removeSlipBtn').addEventListener('click', clearSlipSelection);
+
+    document.getElementById('txForm').addEventListener('submit', async e => {
       e.preventDefault();
       const amount = Number(document.getElementById('txAmount').value);
       const title = document.getElementById('txTitle').value.trim();
@@ -2024,17 +2214,43 @@
       const method = document.getElementById('txMethod').value;
       const note = document.getElementById('txNote').value.trim();
       const editId = document.getElementById('editTxId').value;
+      let slipUrl = document.getElementById('txSlipUrl').value.trim();
 
       if (!amount || amount <= 0 || !title || !date) {
         showToast('กรุณากรอกจำนวนเงิน รายการ และวันที่ให้ครบ');
         return;
       }
 
+      // If user attached a slip image without clicking AI scan, upload it to Drive now
+      if (pendingSlipBase64 && !slipUrl && state.sync && state.sync.url && state.sync.url.startsWith('https://')) {
+        try {
+          updateSyncStatusUI('กำลังอัปสลิป...');
+          const upResp = await fetch(state.sync.url, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upload_slip',
+              pin: state.sync.pin || '',
+              imageBase64: pendingSlipBase64,
+              mimeType: pendingSlipMime,
+              fileName: `${date}_${title}_${amount}`
+            })
+          });
+          const upData = await upResp.json();
+          if (upData && upData.ok && upData.slipUrl) {
+            slipUrl = upData.slipUrl;
+          }
+        } catch (err) {
+          showToast('บันทึกรายการแล้ว แต่อัปโหลดรูปสลิปไม่สำเร็จ');
+        }
+      }
+
       let savedTx = null;
       if (editId) {
         const idx = state.transactions.findIndex(t => t.id === editId);
         if (idx !== -1) {
-          savedTx = { ...state.transactions[idx], date, type: formType, category: selectedCategory, title, amount, method, note };
+          savedTx = { ...state.transactions[idx], date, type: formType, category: selectedCategory, title, amount, method, note, slipUrl };
           state.transactions[idx] = savedTx;
           showToast('แก้ไขรายการเรียบร้อย');
         }
@@ -2047,7 +2263,8 @@
           title,
           amount,
           method,
-          note
+          note,
+          slipUrl
         };
         state.transactions.push(savedTx);
         showToast('บันทึกรายการเรียบร้อย');
@@ -2100,6 +2317,16 @@
         document.getElementById('txDate').value = tx.date;
         document.getElementById('txMethod').value = tx.method || 'เงินโอน';
         document.getElementById('txNote').value = tx.note || '';
+        document.getElementById('txSlipUrl').value = tx.slipUrl || '';
+        if (tx.slipUrl) {
+          const link = document.getElementById('slipDriveLinkPreview');
+          link.href = tx.slipUrl;
+          link.classList.remove('hidden');
+          document.getElementById('slipStatusText').textContent = 'มีรูปสลิปแนบอยู่ใน Drive แล้ว ✓';
+          document.getElementById('slipPreviewWrap').classList.remove('hidden');
+        } else {
+          clearSlipSelection();
+        }
         switchTab('add');
       }
     });
@@ -2235,7 +2462,8 @@
         showToast('URL ต้องขึ้นต้นด้วย https://');
         return;
       }
-      state.sync = { url, pin, lastSyncedAt: state.sync ? state.sync.lastSyncedAt : '' };
+      const geminiKey = (document.getElementById('syncGeminiKeyInput') ? document.getElementById('syncGeminiKeyInput').value.trim() : '');
+      state.sync = { ...(state.sync || {}), url, pin, geminiKey, lastSyncedAt: state.sync ? state.sync.lastSyncedAt : '' };
       saveState();
       cloudPull();
     });
@@ -2247,7 +2475,8 @@
         showToast('กรุณากรอก Web App URL ก่อนส่งข้อมูล');
         return;
       }
-      state.sync = { url, pin, lastSyncedAt: state.sync ? state.sync.lastSyncedAt : '' };
+      const geminiKey = (document.getElementById('syncGeminiKeyInput') ? document.getElementById('syncGeminiKeyInput').value.trim() : '');
+      state.sync = { ...(state.sync || {}), url, pin, geminiKey, lastSyncedAt: state.sync ? state.sync.lastSyncedAt : '' };
       saveState();
       const res = await cloudPost({
         action: 'push_all',
