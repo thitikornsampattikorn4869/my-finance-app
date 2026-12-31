@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.0.0</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.0.1</p>
         </div>
       </div>
 
@@ -1001,8 +1001,8 @@
         } else if (action === 'push_all' && Array.isArray(payload.transactions)) {
           payload.transactions.forEach(t => { if (t && t.id) delete sync.pendingUpserts[t.id]; });
         }
-        if (data.version && data.version !== '2.0.0' && !opts.silent) {
-          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.0.0`);
+        if (data.version && !String(data.version || '').startsWith('2.') && !opts.silent) {
+          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.0.1`);
         }
         if (Array.isArray(data.transactions)) {
           applyCloudSnapshot(data, true);
@@ -1059,8 +1059,8 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
-        if (!data.version || data.version !== '2.0.0') {
-          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.0.0`);
+        if (!data.version || !String(data.version || '').startsWith('2.')) {
+          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.0.1`);
         }
         applyCloudSnapshot(data, silent);
         const curMonthCount = getMonthTransactions().length;
@@ -1812,7 +1812,14 @@
         state.transactions.push(savedTx);
         showToast('บันทึกรายการเรียบร้อย');
       }
-      if (savedTx) cloudPost({ action: 'upsert_tx', tx: savedTx });
+      if (savedTx) {
+        if (savedTx.type === 'income' && savedTx.category === 'เงินเดือน') {
+          if (!state.monthlyIncomes) state.monthlyIncomes = {};
+          state.monthlyIncomes[savedTx.date.slice(0, 7)] = Number(savedTx.amount || 0);
+          cloudPost({ action: 'save_config', config: buildConfigPayload() }, { silent: true });
+        }
+        cloudPost({ action: 'upsert_tx', tx: savedTx });
+      }
 
       state.activeMonth = date.slice(0, 7);
       saveState();
@@ -1888,17 +1895,43 @@
     document.getElementById('cfgIncome').addEventListener('input', updateBudgetPreview);
     document.getElementById('budgetConfigInputs').addEventListener('input', updateBudgetPreview);
 
-    document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+    document.getElementById('saveBudgetBtn').addEventListener('click', async () => {
       const inc = Math.max(0, Number(document.getElementById('cfgIncome').value || 0));
+      const ym = state.activeMonth;
       if (!state.monthlyIncomes) state.monthlyIncomes = {};
-      state.monthlyIncomes[state.activeMonth] = inc;
+      state.monthlyIncomes[ym] = inc;
       document.querySelectorAll('.budget-cfg-input').forEach(inp => {
         state.budgets[inp.dataset.budgetKey] = Math.max(0, Number(inp.value || 0));
       });
+
+      // Sync the salary transaction of THIS month only so Overview, History, and Sheets update immediately
+      let salaryTx = state.transactions.find(t =>
+        t.id === `rec_${ym}_rec_salary` ||
+        (String(t.date || '').startsWith(ym) && t.type === 'income' && t.category === 'เงินเดือน')
+      );
+      if (salaryTx) {
+        salaryTx.amount = inc;
+      } else if (inc > 0) {
+        salaryTx = {
+          id: `rec_${ym}_rec_salary`,
+          date: `${ym}-01`,
+          type: 'income',
+          category: 'เงินเดือน',
+          title: 'เงินเดือนสุทธิ',
+          amount: inc,
+          method: 'เงินโอน',
+          note: 'เงินเดือนประจำเดือน'
+        };
+        state.transactions.push(salaryTx);
+      }
+
       saveState();
       renderAll();
-      cloudPost({ action: 'save_config', config: buildConfigPayload() });
-      showToast(`บันทึกงบและเงินเดือน ${monthLabel(state.activeMonth)} แล้ว`);
+      if (salaryTx) {
+        await cloudPost({ action: 'upsert_tx', tx: salaryTx });
+      }
+      await cloudPost({ action: 'save_config', config: buildConfigPayload() });
+      showToast(`บันทึกงบและอัปเดตเงินเดือน ${monthLabel(ym)} (${fmt(inc)} ฿) แล้ว`);
     });
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
