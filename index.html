@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.1.0</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.1.1</p>
         </div>
       </div>
 
@@ -1163,7 +1163,7 @@
           payload.transactions.forEach(t => { if (t && t.id) delete sync.pendingUpserts[t.id]; });
         }
         if (data.version && !String(data.version || '').startsWith('2.') && !opts.silent) {
-          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.1.0`);
+          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.1.1`);
         }
         if (Array.isArray(data.transactions)) {
           applyCloudSnapshot(data, true);
@@ -1221,7 +1221,7 @@
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
         if (!data.version || !String(data.version || '').startsWith('2.')) {
-          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.1.0`);
+          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.1.1`);
         }
         applyCloudSnapshot(data, silent);
         const curMonthCount = getMonthTransactions().length;
@@ -1687,6 +1687,14 @@
       `;
     }
 
+    function setFormType(type) {
+      formType = type === 'income' ? 'income' : 'expense';
+      if (!CATEGORIES[formType].some(c => c.key === selectedCategory)) {
+        selectedCategory = CATEGORIES[formType][0].key;
+      }
+      renderAddFormChips();
+    }
+
     function renderAddFormChips() {
       const container = document.getElementById('categoryChipContainer');
       const list = CATEGORIES[formType];
@@ -1828,7 +1836,7 @@
         }
         showToast('AI อ่านสลิปเรียบร้อย! ตรวจข้อมูลแล้วกดบันทึกได้เลย');
       } catch (err) {
-        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.1.0');
+        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.1.1');
         showToast(err.message || 'AI อ่านสลิปไม่สำเร็จ');
       } finally {
         btn.disabled = false;
