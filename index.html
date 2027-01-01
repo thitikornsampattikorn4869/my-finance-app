@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.3.5</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.4.0</p>
         </div>
       </div>
 
@@ -114,7 +114,7 @@
   <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="space-y-5">
-      <!-- KPI Cards (V2.3.5: Separate Savings/DCA & Net Remaining) -->
+      <!-- KPI Cards (V2.4.0: Separate Savings/DCA & Net Remaining) -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5">
         <div class="card p-4">
           <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
@@ -179,7 +179,7 @@
         </div>
       </div>
 
-      <!-- Real-Time Monthly Alert & Safe-to-Spend Panel (V2.3.5) -->
+      <!-- Real-Time Monthly Alert & Safe-to-Spend Panel (V2.4.0) -->
       <div id="realtimeAlertCard" class="card p-4 sm:p-5 border-l-4 border-l-teal-500 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -220,7 +220,7 @@
         <ul id="rtAlertMessages" class="space-y-1.5 text-xs text-slate-700"></ul>
       </div>
 
-      <!-- Monthly Bills & Savings Mission Checklist (V2.3.5) -->
+      <!-- Monthly Bills & Savings Mission Checklist (V2.4.0) -->
       <div id="monthlyMissionsCard" class="card p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -309,7 +309,7 @@
         </div>
       </div>
 
-      <!-- Spending Breakdown ("หมดไปกับอะไร?") + Upcoming Notes Preview (V2.3.5) -->
+      <!-- Spending Breakdown ("หมดไปกับอะไร?") + Upcoming Notes Preview (V2.4.0) -->
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div class="card p-4 sm:p-5 lg:col-span-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -645,7 +645,7 @@
         </div>
       </div>
 
-      <!-- Gemini AI Plan & Goal Advisor (V2.3.5) -->
+      <!-- Gemini AI Plan & Goal Advisor (V2.4.0) -->
       <div id="aiAdvisorCard" class="card p-5 space-y-4 border border-indigo-200 bg-gradient-to-br from-indigo-50/60 via-white to-teal-50/40">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -681,7 +681,7 @@
             </div>
             <button type="button" id="closeAiPlanResultBtn" class="text-xs text-slate-400 hover:text-slate-700">✕</button>
           </div>
-          <!-- Explicit Monthly Savings vs DCA Allocation Strip (V2.3.5) -->
+          <!-- Explicit Monthly Savings vs DCA Allocation Strip (V2.4.0) -->
           <div id="aiAllocBreakdownBox" class="hidden space-y-2">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
@@ -721,7 +721,7 @@
         </div>
       </div>
 
-      <!-- Upcoming Planned Expenses Notes Manager (V2.3.5) -->
+      <!-- Upcoming Planned Expenses Notes Manager (V2.4.0) -->
       <div id="plannedExpensesCard" class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -807,7 +807,7 @@
             </div>
           </div>
 
-          <!-- Slip-Backed Transfers Breakdown (V2.3.5) -->
+          <!-- Slip-Backed Transfers Breakdown (V2.4.0) -->
           <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-100 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-semibold text-teal-900">ดึงยอดโอนเข้า “เงินออม” จากหน้าบันทึกอัตโนมัติ</span>
@@ -865,7 +865,7 @@
         </div>
       </div>
 
-      <!-- DCA Portfolio Tracker Card (V2.3.5) -->
+      <!-- DCA Portfolio Tracker Card (V2.4.0) -->
       <div id="dcaPortfolioCard" class="card p-5 space-y-4 border border-indigo-200/80">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -908,7 +908,7 @@
           </div>
         </div>
 
-        <!-- DCA Goal Progress Bar (V2.3.5) -->
+        <!-- DCA Goal Progress Bar (V2.4.0) -->
         <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-indigo-950 flex items-center gap-1.5">
@@ -922,34 +922,50 @@
           </div>
         </div>
 
-        <!-- Add Holding Form -->
-        <form id="dcaAddHoldingForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="lg:col-span-3">
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อหุ้น / Ticker / กองทุน</label>
-            <input id="dcaNewSymbol" type="text" required placeholder="เช่น VOO, QQQM, PTT.BK, SCBS&P500" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs" />
-          </div>
-          <div class="lg:col-span-3">
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อเรียก (ไม่บังคับ)</label>
-            <input id="dcaNewName" type="text" placeholder="เช่น S&P 500 ETF" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs" />
-          </div>
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวนหน่วย/หุ้น</label>
-            <input id="dcaNewUnits" type="number" step="0.0001" min="0" value="0" required class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs tabular-nums" />
-          </div>
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">สกุลเงิน</label>
-            <select id="dcaNewCurrency" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs">
-              <option value="USD">USD ($)</option>
-              <option value="THB">THB (฿)</option>
-            </select>
-          </div>
-          <div class="lg:col-span-2 flex items-end gap-1.5">
-            <div class="flex-1">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ราคา/หน่วย</label>
-              <input id="dcaNewPrice" type="number" step="0.01" min="0" placeholder="อัตโนมัติ" class="w-full px-2 py-2 rounded-lg border border-slate-200 bg-white text-xs tabular-nums" />
+        <!-- Add Holding Form (V2.4.0: Real-time Price Lookup + Buy Amount in THB) -->
+        <form id="dcaAddHoldingForm" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+            <div class="lg:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">1. พิมพ์ชื่อหุ้น / กองทุน แล้วดึงราคาเรียวไทม์</label>
+              <div class="flex gap-1.5">
+                <input id="dcaNewSymbol" type="text" required placeholder="เช่น SCBNDQ(A), K-USXNDQ-A(A), QQQM, VOO, PTT" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />
+                <button type="button" id="dcaLookupBtn" class="px-3 py-2 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold shrink-0 flex items-center gap-1 transition">
+                  <i data-lucide="search" class="w-3.5 h-3.5"></i> ดึงราคา
+                </button>
+              </div>
             </div>
-            <button type="submit" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">+ เพิ่ม</button>
+            <div class="lg:col-span-4">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อเรียก (ดึงอัตโนมัติ/แก้ได้)</label>
+              <input id="dcaNewName" type="text" placeholder="เช่น กองทุนเปิดไทยพาณิชย์ หุ้นยูเอส..." class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs" />
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">สกุลเงิน</label>
+              <select id="dcaNewCurrency" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                <option value="THB">THB (฿) — กองทุน/หุ้นไทย</option>
+                <option value="USD">USD ($) — หุ้น/ETF ต่างประเทศ</option>
+              </select>
+            </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ราคา/หน่วย (อัตโนมัติ/แก้ได้)</label>
+              <input id="dcaNewPrice" type="number" step="0.0001" min="0" placeholder="กดดึงราคาหรือกรอกเอง" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold tabular-nums" />
+            </div>
+            <div class="lg:col-span-4">
+              <label class="block text-[11px] font-semibold text-indigo-700 mb-1">2. ยอดเงินที่ซื้อไป (บาท) → คำนวณหน่วยให้เลย</label>
+              <input id="dcaNewBuyThb" type="number" step="0.01" min="0" placeholder="เช่น 1087 (ไม่บังคับ)" class="w-full px-2.5 py-2 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-indigo-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวนหน่วยที่ได้ (แก้ได้)</label>
+              <input id="dcaNewUnits" type="number" step="0.0001" min="0" value="0" required class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold tabular-nums" />
+            </div>
+            <div class="lg:col-span-2">
+              <button type="submit" class="w-full px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">+ เพิ่มเข้าพอร์ต</button>
+            </div>
+          </div>
+
+          <div id="dcaLookupStatus" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600"></div>
         </form>
 
         <!-- Holdings Table -->
@@ -1556,7 +1572,7 @@
           payload.transactions.forEach(t => { if (t && t.id) delete sync.pendingUpserts[t.id]; });
         }
         if (data.version && !String(data.version || '').startsWith('2.') && !opts.silent) {
-          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.3.5`);
+          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.4.0`);
         }
         if (Array.isArray(data.transactions)) {
           applyCloudSnapshot(data, true);
@@ -1614,7 +1630,7 @@
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
         if (!data.version || !String(data.version || '').startsWith('2.')) {
-          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.3.5`);
+          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.4.0`);
         }
         applyCloudSnapshot(data, silent);
         const curMonthCount = getMonthTransactions().length;
@@ -2144,7 +2160,7 @@
       // Monthly Mission Checklist (Fixed Bills + Savings + DCA + Planned)
       renderMonthlyMissions(txs, catSpent);
 
-      // Real-time Alerts & Spending Insights (V2.3.5)
+      // Real-time Alerts & Spending Insights (V2.4.0)
       renderRealtimeAlertsAndInsights(txs, catSpent, totalExpense, totalBudget, variableBudget, variableSpent, days);
 
       // Goal & Mac Strip
@@ -2365,47 +2381,70 @@
 
       const dcaTxs = state.transactions.filter(t => t.type === 'expense' && t.category === 'เงิน DCA');
       const totalCostBasis = dcaTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const normKey = s => String(s || '').toLowerCase().replace(/[\s()_-]+/g, '');
 
       let totalMarketVal = 0;
       const tbody = document.getElementById('dcaHoldingsBody');
       if (tbody) {
         if (!pf.holdings.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-slate-400">ยังไม่มีหุ้นหรือกองทุนในพอร์ต — เพิ่มชื่อหุ้น/กองทุนด้านบนได้เลย (เช่น VOO, QQQM, PTT.BK, SCBS&P500)</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-slate-400">ยังไม่มีหุ้นหรือกองทุนในพอร์ต — พิมพ์ชื่อหุ้น/กองทุนด้านบนแล้วกด “ดึงราคา” ได้เลย</td></tr>';
         } else {
           tbody.innerHTML = pf.holdings.map(h => {
             const sym = String(h.symbol || '').trim();
-            const symLow = sym.toLowerCase();
-            const nameLow = String(h.name || '').trim().toLowerCase();
-            const matchedCost = dcaTxs.filter(t => {
-              const hay = `${t.title || ''} ${t.note || ''}`.toLowerCase();
-              return (symLow && hay.includes(symLow)) || (nameLow && hay.includes(nameLow));
+            const symNorm = normKey(sym);
+            const nameNorm = normKey(h.name);
+            let matchedCost = dcaTxs.filter(t => {
+              const hay = normKey(`${t.title || ''} ${t.note || ''}`);
+              return (symNorm && hay.includes(symNorm)) || (nameNorm && nameNorm.length >= 4 && hay.includes(nameNorm));
             }).reduce((s, t) => s + Number(t.amount || 0), 0);
+
+            // If user only has 1 holding in portfolio and recorded general "เงิน DCA" transfers, auto-link them
+            if (matchedCost === 0 && pf.holdings.length === 1 && totalCostBasis > 0) {
+              matchedCost = totalCostBasis;
+            }
 
             const units = Number(h.units || 0);
             const price = Number(h.price || 0);
-            const isUsd = String(h.currency || 'USD').toUpperCase() === 'USD';
+            const isUsd = String(h.currency || 'THB').toUpperCase() === 'USD';
             const valThb = units * price * (isUsd ? fx : 1);
             totalMarketVal += valThb;
+            const rowPnl = matchedCost > 0 && units > 0 ? (valThb - matchedCost) : null;
+            const showQuickCalc = units === 0 && price > 0 && matchedCost > 0;
 
             return `
               <tr class="hover:bg-slate-50/70">
                 <td class="py-2.5 pr-2">
-                  <div class="font-bold text-slate-900">${escapeHtml(sym)} <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${isUsd ? 'USD' : 'THB'}</span></div>
-                  ${h.name ? `<div class="text-[11px] text-slate-500">${escapeHtml(h.name)}</div>` : ''}
+                  <div class="font-bold text-slate-900 flex flex-wrap items-center gap-1">
+                    <span>${escapeHtml(sym)}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${isUsd ? 'USD' : 'THB'}</span>
+                    ${h.source ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHtml(h.source)}</span>` : ''}
+                  </div>
+                  ${h.name ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(h.name)}</div>` : ''}
                 </td>
                 <td class="py-2.5 px-2">
-                  <div class="flex items-center justify-center gap-1">
-                    <button type="button" data-dca-step="-1" data-dca-id="${escapeHtml(h.id)}" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
-                    <input type="number" step="0.0001" min="0" value="${units}" data-dca-units="${escapeHtml(h.id)}" class="w-20 px-1.5 py-1 rounded-md border border-slate-200 text-center text-xs font-semibold tabular-nums" />
-                    <button type="button" data-dca-step="1" data-dca-id="${escapeHtml(h.id)}" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+</button>
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="flex items-center justify-center gap-1">
+                      <button type="button" data-dca-step="-1" data-dca-id="${escapeHtml(h.id)}" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
+                      <input type="number" step="0.0001" min="0" value="${units}" data-dca-units="${escapeHtml(h.id)}" class="w-24 px-1.5 py-1 rounded-md border border-slate-200 text-center text-xs font-semibold tabular-nums" />
+                      <button type="button" data-dca-step="1" data-dca-id="${escapeHtml(h.id)}" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+</button>
+                    </div>
+                    ${showQuickCalc ? `<button type="button" data-dca-apply-thb="${matchedCost}" data-dca-id="${escapeHtml(h.id)}" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-bold transition">✨ คำนวณหน่วยจาก ${fmtInt(matchedCost)} ฿</button>` : ''}
                   </div>
                 </td>
                 <td class="py-2.5 px-2 text-right">
-                  <input type="number" step="0.01" min="0" value="${price > 0 ? price : ''}" placeholder="0.00" data-dca-price="${escapeHtml(h.id)}" class="w-24 px-2 py-1 rounded-md border border-slate-200 text-right text-xs font-semibold tabular-nums" />
+                  <div class="inline-flex items-center justify-end gap-1">
+                    <input type="number" step="0.0001" min="0" value="${price > 0 ? price : ''}" placeholder="0.0000" data-dca-price="${escapeHtml(h.id)}" class="w-24 px-2 py-1 rounded-md border border-slate-200 text-right text-xs font-semibold tabular-nums" />
+                    <button type="button" data-dca-refresh="${escapeHtml(h.id)}" class="p-1 rounded-md text-indigo-600 hover:bg-indigo-50 transition" title="ดึงราคาล่าสุด"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                  ${h.navDate ? `<div class="text-[10px] text-slate-400 mt-0.5">ณ ${escapeHtml(h.navDate)}</div>` : ''}
                 </td>
                 <td class="py-2.5 px-2 text-right tabular-nums text-slate-600">${fmt(matchedCost)} ฿</td>
-                <td class="py-2.5 px-2 text-right tabular-nums font-bold text-indigo-800">${fmt(valThb)} ฿</td>
+                <td class="py-2.5 px-2 text-right tabular-nums">
+                  <div class="font-bold text-indigo-800">${fmt(valThb)} ฿</div>
+                  ${rowPnl !== null ? `<div class="text-[10px] font-semibold ${rowPnl >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${rowPnl >= 0 ? '+' : ''}${fmt(rowPnl)} ฿</div>` : ''}
+                </td>
                 <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                  <button type="button" data-dca-buy-thb="${escapeHtml(h.id)}" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold mr-1" title="กรอกยอดเงินบาทที่ซื้อเพิ่มเพื่อคำนวณหน่วยอัตโนมัติ">+ ซื้อ (฿)</button>
                   <button type="button" data-dca-buy="${escapeHtml(sym)}" class="px-2 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold mr-1">+ โอน</button>
                   <button type="button" data-dca-del="${escapeHtml(h.id)}" class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="ลบ"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>
                 </td>
@@ -2430,7 +2469,7 @@
       const gBar = document.getElementById('dcaGoalProgressBar');
       if (gBar) gBar.style.width = `${dcaGoalPct}%`;
 
-            const costEl = document.getElementById('dcaCostBasisVal');
+      const costEl = document.getElementById('dcaCostBasisVal');
       if (costEl) costEl.textContent = `${fmt(totalCostBasis)} ฿`;
       const cntEl = document.getElementById('dcaTransferCountTxt');
       if (cntEl) cntEl.textContent = `${dcaTxs.length} รายการโอนเข้า`;
@@ -2451,14 +2490,85 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    async function fetchDcaMarketQuotes() {
+    function recalcNewDcaUnitsFromThb() {
+      const buyThb = Number(document.getElementById('dcaNewBuyThb').value || 0);
+      const price = Number(document.getElementById('dcaNewPrice').value || 0);
+      const currency = document.getElementById('dcaNewCurrency').value || 'THB';
+      const fx = Number(getDcaPortfolio().usdThb || 34.50);
+      if (buyThb > 0 && price > 0) {
+        const effAmount = currency === 'USD' ? (buyThb / fx) : buyThb;
+        const calcUnits = Number((effAmount / price).toFixed(4));
+        document.getElementById('dcaNewUnits').value = calcUnits;
+      }
+    }
+
+    async function lookupNewDcaSymbolQuote() {
+      const symInput = document.getElementById('dcaNewSymbol');
+      const statusEl = document.getElementById('dcaLookupStatus');
+      const btn = document.getElementById('dcaLookupBtn');
+      const sym = (symInput.value || '').trim();
+      if (!sym) {
+        showToast('กรุณาพิมพ์ชื่อหุ้นหรือกองทุนก่อนครับ');
+        return;
+      }
+      const sync = state.sync || {};
+      if (!sync.url || !sync.url.startsWith('https://')) {
+        showToast('กรุณาเชื่อมต่อ Google Sheets Web App URL ในแท็บงบประมาณก่อน');
+        return;
+      }
+      btn.disabled = true;
+      statusEl.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800';
+      statusEl.textContent = `กำลังดึงราคาเรียวไทม์สำหรับ ${sym}...`;
+      try {
+        const resp = await fetch(sync.url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'fetch_quotes', pin: sync.pin || '', symbols: [sym] })
+        });
+        const data = await resp.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'ดึงราคาไม่สำเร็จ (ตรวจสอบว่าอัปเดต Apps Script เป็น V2.4.0 แล้ว)');
+        if (data.usdThb) {
+          getDcaPortfolio().usdThb = Number(data.usdThb);
+          const fxInp = document.getElementById('dcaUsdThbInput');
+          if (fxInp) fxInp.value = Number(data.usdThb).toFixed(2);
+        }
+        const q = data.quotes && data.quotes[sym.toUpperCase()];
+        if (q && q.ok && Number(q.price) > 0) {
+          document.getElementById('dcaNewPrice').value = Number(q.price);
+          if (q.currency === 'THB' || q.currency === 'USD') {
+            document.getElementById('dcaNewCurrency').value = q.currency;
+          }
+          const nameEl = document.getElementById('dcaNewName');
+          if (q.name && (!nameEl.value.trim() || nameEl.dataset.autofilled === '1')) {
+            nameEl.value = q.name;
+            nameEl.dataset.autofilled = '1';
+          }
+          recalcNewDcaUnitsFromThb();
+          const curSym = q.currency === 'USD' ? '$' : '฿';
+          statusEl.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium';
+          statusEl.textContent = `✓ พบราคา ${q.resolvedSymbol || sym} = ${Number(q.price).toFixed(4)} ${curSym} (${q.source || 'Live'}${q.navDate ? ' · ' + q.navDate : ''}) — กรอก “ยอดเงินที่ซื้อ (บาท)” เพื่อคำนวณหน่วยได้เลย`;
+        } else {
+          statusEl.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800';
+          statusEl.textContent = `ไม่พบราคาอัตโนมัติสำหรับ “${sym}” (ลองเช็กตัวสะกด หรือกรอกราคา/หน่วยเองได้เลย — หากเพิ่งอัปเดตให้ Deploy Apps Script V2.4.0 ก่อน)`;
+        }
+      } catch (err) {
+        statusEl.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700';
+        statusEl.textContent = err.message || 'ดึงราคาไม่สำเร็จ';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function fetchDcaMarketQuotes(singleHoldingId = null) {
       const sync = state.sync || {};
       if (!sync.url || !sync.url.startsWith('https://')) {
         showToast('กรุณาเชื่อมต่อ Google Sheets Web App URL ในแท็บงบประมาณก่อน');
         return;
       }
       const pf = getDcaPortfolio();
-      if (!pf.holdings.length) {
+      const targets = singleHoldingId ? pf.holdings.filter(h => h.id === singleHoldingId) : pf.holdings;
+      if (!targets.length) {
         showToast('กรุณาเพิ่มชื่อหุ้นหรือกองทุนก่อน');
         return;
       }
@@ -2473,19 +2583,21 @@
           body: JSON.stringify({
             action: 'fetch_quotes',
             pin: sync.pin || '',
-            symbols: pf.holdings.map(h => h.symbol)
+            symbols: targets.map(h => h.symbol)
           })
         });
         const data = await resp.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || 'ดึงราคาไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.3.5 แล้ว)');
+        if (!data || !data.ok) throw new Error((data && data.error) || 'ดึงราคาไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.4.0 แล้ว)');
         if (data.usdThb) pf.usdThb = Number(data.usdThb);
         let updatedCount = 0;
-        pf.holdings.forEach(h => {
+        targets.forEach(h => {
           const q = data.quotes && data.quotes[String(h.symbol || '').trim().toUpperCase()];
           if (q && q.ok && Number(q.price) > 0) {
             h.price = Number(q.price);
             if (q.currency === 'THB' || q.currency === 'USD') h.currency = q.currency;
             if (!h.name && q.name) h.name = q.name;
+            if (q.source) h.source = q.source;
+            if (q.navDate) h.navDate = q.navDate;
             updatedCount++;
           }
         });
@@ -2493,7 +2605,7 @@
         saveState();
         renderDcaPortfolio();
         cloudPost({ action: 'save_config', config: buildConfigPayload() }, { silent: true });
-        showToast(`อัปเดตราคาสำเร็จ ${updatedCount}/${pf.holdings.length} รายการ (USD/THB ${pf.usdThb.toFixed(2)})`);
+        showToast(`อัปเดตราคาสำเร็จ ${updatedCount}/${targets.length} รายการ (USD/THB ${pf.usdThb.toFixed(2)})`);
       } catch (err) {
         showToast(err.message || 'ดึงราคาล่าสุดไม่สำเร็จ');
       } finally {
@@ -2627,7 +2739,7 @@
         });
         const data = await resp.json();
         if (!data || !data.ok || !data.advice) {
-          throw new Error((data && data.error) || 'AI วิเคราะห์แผนไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.3.5 แล้ว)');
+          throw new Error((data && data.error) || 'AI วิเคราะห์แผนไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.4.0 แล้ว)');
         }
         const adv = data.advice;
         const badge = document.getElementById('aiPlanRiskBadge');
@@ -3039,7 +3151,7 @@
         }
         showToast('AI อ่านสลิปเรียบร้อย! ตรวจข้อมูลแล้วกดบันทึกได้เลย');
       } catch (err) {
-        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.3.5');
+        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.4.0');
         showToast(err.message || 'AI อ่านสลิปไม่สำเร็จ');
       } finally {
         btn.disabled = false;
@@ -3485,7 +3597,19 @@
       showToast('เลือกหมวด “เงิน DCA” ให้แล้ว เลือกหุ้น/กองทุนหรืออัปสลิปได้เลย');
     });
 
-    document.getElementById('fetchDcaQuotesBtn').addEventListener('click', fetchDcaMarketQuotes);
+    document.getElementById('fetchDcaQuotesBtn').addEventListener('click', () => fetchDcaMarketQuotes());
+    document.getElementById('dcaLookupBtn').addEventListener('click', lookupNewDcaSymbolQuote);
+    document.getElementById('dcaNewSymbol').addEventListener('blur', () => {
+      const sym = document.getElementById('dcaNewSymbol').value.trim();
+      const price = document.getElementById('dcaNewPrice').value.trim();
+      if (sym && !price && state.sync && state.sync.url) lookupNewDcaSymbolQuote();
+    });
+    document.getElementById('dcaNewName').addEventListener('input', e => {
+      e.target.dataset.autofilled = '0';
+    });
+    document.getElementById('dcaNewBuyThb').addEventListener('input', recalcNewDcaUnitsFromThb);
+    document.getElementById('dcaNewPrice').addEventListener('input', recalcNewDcaUnitsFromThb);
+    document.getElementById('dcaNewCurrency').addEventListener('change', recalcNewDcaUnitsFromThb);
 
     document.getElementById('dcaUsdThbInput').addEventListener('change', e => {
       const val = Number(e.target.value || 34.50);
@@ -3501,9 +3625,14 @@
       e.preventDefault();
       const symbol = document.getElementById('dcaNewSymbol').value.trim().toUpperCase();
       const name = document.getElementById('dcaNewName').value.trim();
-      const units = Math.max(0, Number(document.getElementById('dcaNewUnits').value || 0));
-      const currency = document.getElementById('dcaNewCurrency').value || 'USD';
+      const currency = document.getElementById('dcaNewCurrency').value || 'THB';
       const price = Math.max(0, Number(document.getElementById('dcaNewPrice').value || 0));
+      const buyThb = Math.max(0, Number(document.getElementById('dcaNewBuyThb').value || 0));
+      let units = Math.max(0, Number(document.getElementById('dcaNewUnits').value || 0));
+      const fx = Number(getDcaPortfolio().usdThb || 34.50);
+      if (units === 0 && buyThb > 0 && price > 0) {
+        units = Number(((currency === 'USD' ? (buyThb / fx) : buyThb) / price).toFixed(4));
+      }
       if (!symbol) return;
       getDcaPortfolio().holdings.push({
         id: 'dca_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -3511,16 +3640,66 @@
       });
       document.getElementById('dcaNewSymbol').value = '';
       document.getElementById('dcaNewName').value = '';
+      document.getElementById('dcaNewName').dataset.autofilled = '0';
+      document.getElementById('dcaNewBuyThb').value = '';
       document.getElementById('dcaNewUnits').value = '0';
       document.getElementById('dcaNewPrice').value = '';
+      const st = document.getElementById('dcaLookupStatus');
+      if (st) st.classList.add('hidden');
       saveState();
       renderDcaPortfolio();
       await cloudPost({ action: 'save_config', config: buildConfigPayload() });
-      showToast(`เพิ่ม ${symbol} เข้าพอร์ต DCA แล้ว`);
+      showToast(`เพิ่ม ${symbol} (${units} หน่วย) เข้าพอร์ต DCA แล้ว`);
       if (price === 0 && state.sync && state.sync.url) fetchDcaMarketQuotes();
     });
 
     document.getElementById('dcaHoldingsBody').addEventListener('click', async e => {
+      const refreshBtn = e.target.closest('[data-dca-refresh]');
+      if (refreshBtn) {
+        fetchDcaMarketQuotes(refreshBtn.dataset.dcaRefresh);
+        return;
+      }
+      const applyBtn = e.target.closest('[data-dca-apply-thb]');
+      if (applyBtn) {
+        const h = getDcaPortfolio().holdings.find(x => x.id === applyBtn.dataset.dcaId);
+        if (!h || !(Number(h.price) > 0)) return;
+        const amtThb = Number(applyBtn.dataset.dcaApplyThb || 0);
+        const fx = Number(getDcaPortfolio().usdThb || 34.50);
+        const isUsd = String(h.currency || 'THB').toUpperCase() === 'USD';
+        const effAmt = isUsd ? (amtThb / fx) : amtThb;
+        h.units = Number((effAmt / Number(h.price)).toFixed(4));
+        saveState();
+        renderDcaPortfolio();
+        await cloudPost({ action: 'save_config', config: buildConfigPayload() });
+        showToast(`คำนวณหน่วย ${h.symbol} จาก ${fmt(amtThb)} ฿ = ${h.units} หน่วยแล้ว`);
+        return;
+      }
+      const buyThbBtn = e.target.closest('[data-dca-buy-thb]');
+      if (buyThbBtn) {
+        const h = getDcaPortfolio().holdings.find(x => x.id === buyThbBtn.dataset.dcaBuyThb);
+        if (!h) return;
+        if (!(Number(h.price) > 0)) {
+          showToast(`กรุณากดปุ่มรีเฟรชเพื่อดึงราคา/หน่วยของ ${h.symbol} ก่อนครับ`);
+          return;
+        }
+        const rawAmt = window.prompt(`กรอกยอดเงินที่ซื้อเพิ่ม (บาท) สำหรับ ${h.symbol}\n(ราคาปัจจุบัน ${Number(h.price).toFixed(4)} ${h.currency === 'USD' ? '$' : '฿'}/หน่วย):`, '');
+        if (rawAmt === null) return;
+        const amtThb = Number(String(rawAmt).replace(/,/g, '').trim());
+        if (!(amtThb > 0)) {
+          showToast('กรุณากรอกจำนวนเงินมากกว่า 0 บาท');
+          return;
+        }
+        const fx = Number(getDcaPortfolio().usdThb || 34.50);
+        const isUsd = String(h.currency || 'THB').toUpperCase() === 'USD';
+        const effAmt = isUsd ? (amtThb / fx) : amtThb;
+        const addedUnits = Number((effAmt / Number(h.price)).toFixed(4));
+        h.units = Number((Number(h.units || 0) + addedUnits).toFixed(4));
+        saveState();
+        renderDcaPortfolio();
+        await cloudPost({ action: 'save_config', config: buildConfigPayload() });
+        showToast(`เพิ่ม ${addedUnits} หน่วย (${fmt(amtThb)} ฿) ให้ ${h.symbol} → รวม ${h.units} หน่วย`);
+        return;
+      }
       const stepBtn = e.target.closest('[data-dca-step]');
       if (stepBtn) {
         const h = getDcaPortfolio().holdings.find(x => x.id === stepBtn.dataset.dcaId);
