@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-finance-pwa-v2.3.2';
+const CACHE_NAME = 'personal-finance-pwa-v2.3.3';
 const ASSETS = [
   './',
   './index.html',
