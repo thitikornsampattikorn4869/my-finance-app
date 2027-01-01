@@ -69,7 +69,7 @@
             <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">รายรับ-รายจ่ายส่วนตัว</h1>
             <button type="button" id="syncStatusPill" title="ตั้งค่าซิงก์ Google Sheets" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0">ในเครื่อง</button>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.3.3</p>
+          <p class="text-[11px] text-slate-500 truncate">เงินเดือน <span id="headerMonthShort">ม.ค. 2570</span>: <span id="headerIncome">14,550</span> ฿ · V2.3.4</p>
         </div>
       </div>
 
@@ -114,7 +114,7 @@
   <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="space-y-5">
-      <!-- KPI Cards (V2.3.3: Separate Savings/DCA & Net Remaining) -->
+      <!-- KPI Cards (V2.3.4: Separate Savings/DCA & Net Remaining) -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5">
         <div class="card p-4">
           <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
@@ -179,7 +179,7 @@
         </div>
       </div>
 
-      <!-- Real-Time Monthly Alert & Safe-to-Spend Panel (V2.3.3) -->
+      <!-- Real-Time Monthly Alert & Safe-to-Spend Panel (V2.3.4) -->
       <div id="realtimeAlertCard" class="card p-4 sm:p-5 border-l-4 border-l-teal-500 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -220,7 +220,7 @@
         <ul id="rtAlertMessages" class="space-y-1.5 text-xs text-slate-700"></ul>
       </div>
 
-      <!-- Monthly Bills & Savings Mission Checklist (V2.3.3) -->
+      <!-- Monthly Bills & Savings Mission Checklist (V2.3.4) -->
       <div id="monthlyMissionsCard" class="card p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -309,7 +309,7 @@
         </div>
       </div>
 
-      <!-- Spending Breakdown ("หมดไปกับอะไร?") + Upcoming Notes Preview (V2.3.3) -->
+      <!-- Spending Breakdown ("หมดไปกับอะไร?") + Upcoming Notes Preview (V2.3.4) -->
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div class="card p-4 sm:p-5 lg:col-span-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -645,7 +645,7 @@
         </div>
       </div>
 
-      <!-- Gemini AI Plan & Goal Advisor (V2.3.3) -->
+      <!-- Gemini AI Plan & Goal Advisor (V2.3.4) -->
       <div id="aiAdvisorCard" class="card p-5 space-y-4 border border-indigo-200 bg-gradient-to-br from-indigo-50/60 via-white to-teal-50/40">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -681,7 +681,7 @@
             </div>
             <button type="button" id="closeAiPlanResultBtn" class="text-xs text-slate-400 hover:text-slate-700">✕</button>
           </div>
-          <!-- Explicit Monthly Savings vs DCA Allocation Strip (V2.3.3) -->
+          <!-- Explicit Monthly Savings vs DCA Allocation Strip (V2.3.4) -->
           <div id="aiAllocBreakdownBox" class="hidden space-y-2">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
@@ -721,7 +721,7 @@
         </div>
       </div>
 
-      <!-- Upcoming Planned Expenses Notes Manager (V2.3.3) -->
+      <!-- Upcoming Planned Expenses Notes Manager (V2.3.4) -->
       <div id="plannedExpensesCard" class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -807,7 +807,7 @@
             </div>
           </div>
 
-          <!-- Slip-Backed Transfers Breakdown (V2.3.3) -->
+          <!-- Slip-Backed Transfers Breakdown (V2.3.4) -->
           <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-100 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-semibold text-teal-900">ดึงยอดโอนเข้า “เงินออม” จากหน้าบันทึกอัตโนมัติ</span>
@@ -865,7 +865,7 @@
         </div>
       </div>
 
-      <!-- DCA Portfolio Tracker Card (V2.3.3) -->
+      <!-- DCA Portfolio Tracker Card (V2.3.4) -->
       <div id="dcaPortfolioCard" class="card p-5 space-y-4 border border-indigo-200/80">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -908,7 +908,7 @@
           </div>
         </div>
 
-        <!-- DCA Goal Progress Bar (V2.3.3) -->
+        <!-- DCA Goal Progress Bar (V2.3.4) -->
         <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-indigo-950 flex items-center gap-1.5">
@@ -1556,7 +1556,7 @@
           payload.transactions.forEach(t => { if (t && t.id) delete sync.pendingUpserts[t.id]; });
         }
         if (data.version && !String(data.version || '').startsWith('2.') && !opts.silent) {
-          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.3.3`);
+          showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version} กรุณา Deploy → New version เป็น V2.3.4`);
         }
         if (Array.isArray(data.transactions)) {
           applyCloudSnapshot(data, true);
@@ -1614,7 +1614,7 @@
           throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลได้');
         }
         if (!data.version || !String(data.version || '').startsWith('2.')) {
-          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.3.3`);
+          if (!silent) showToast(`⚠️ Code.gs ยังเป็นเวอร์ชัน ${data.version || 'เก่า'} — กรุณาอัปเดตและ Deploy New version เป็น V2.3.4`);
         }
         applyCloudSnapshot(data, silent);
         const curMonthCount = getMonthTransactions().length;
@@ -1929,9 +1929,9 @@
         });
       }
 
-      // 2. Monthly Savings Mission (เงินออม) from Budget
+      // 2. Monthly Savings Mission (เงินออม) — ALWAYS visible on Overview!
       const savePlan = Number(state.budgets['เงินออม'] || 0);
-      if (savePlan > 0) {
+      {
         const emTxs = txs.filter(t => t.type === 'expense' && t.category === 'เงินออม');
         const paid = Number(catSpent['เงินออม'] || 0);
         const withSlip = emTxs.find(t => t.slipUrl);
@@ -1940,16 +1940,16 @@
           category: 'เงินออม',
           planned: savePlan,
           paid,
-          done: paid >= savePlan * 0.99,
+          done: savePlan > 0 ? paid >= savePlan * 0.99 : paid > 0,
           slipUrl: withSlip ? withSlip.slipUrl : '',
           txId: emTxs[0] ? emTxs[0].id : '',
           kind: 'เป้าหมายออม'
         });
       }
 
-      // 3. Monthly DCA Mission (เงิน DCA) from Budget
+      // 3. Monthly DCA Mission (เงิน DCA) — ALWAYS visible on Overview!
       const dcaPlan = Number(state.budgets['เงิน DCA'] || 0);
-      if (dcaPlan > 0) {
+      {
         const dcaTxs = txs.filter(t => t.type === 'expense' && t.category === 'เงิน DCA');
         const paid = Number(catSpent['เงิน DCA'] || 0);
         const withSlip = dcaTxs.find(t => t.slipUrl);
@@ -1958,7 +1958,7 @@
           category: 'เงิน DCA',
           planned: dcaPlan,
           paid,
-          done: paid >= dcaPlan * 0.99,
+          done: dcaPlan > 0 ? paid >= dcaPlan * 0.99 : paid > 0,
           slipUrl: withSlip ? withSlip.slipUrl : '',
           txId: dcaTxs[0] ? dcaTxs[0].id : '',
           kind: 'ลงทุน DCA'
@@ -2123,7 +2123,10 @@
         `;
       }).join('') || '<p class="text-sm text-slate-400 text-center py-4">ยังไม่มีรายการรายจ่ายในเดือนนี้</p>';
 
-      // Real-time Alerts & Spending Insights (V2.3.3)
+      // Monthly Mission Checklist (Fixed Bills + Savings + DCA + Planned)
+      renderMonthlyMissions(txs, catSpent);
+
+      // Real-time Alerts & Spending Insights (V2.3.4)
       renderRealtimeAlertsAndInsights(txs, catSpent, totalExpense, totalBudget, variableBudget, variableSpent, days);
 
       // Goal & Mac Strip
@@ -2456,7 +2459,7 @@
           })
         });
         const data = await resp.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || 'ดึงราคาไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.3.3 แล้ว)');
+        if (!data || !data.ok) throw new Error((data && data.error) || 'ดึงราคาไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.3.4 แล้ว)');
         if (data.usdThb) pf.usdThb = Number(data.usdThb);
         let updatedCount = 0;
         pf.holdings.forEach(h => {
@@ -2605,7 +2608,7 @@
         });
         const data = await resp.json();
         if (!data || !data.ok || !data.advice) {
-          throw new Error((data && data.error) || 'AI วิเคราะห์แผนไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.3.3 แล้ว)');
+          throw new Error((data && data.error) || 'AI วิเคราะห์แผนไม่สำเร็จ (ตรวจสอบว่า Deploy Code.gs V2.3.4 แล้ว)');
         }
         const adv = data.advice;
         const badge = document.getElementById('aiPlanRiskBadge');
@@ -3017,7 +3020,7 @@
         }
         showToast('AI อ่านสลิปเรียบร้อย! ตรวจข้อมูลแล้วกดบันทึกได้เลย');
       } catch (err) {
-        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.3.3');
+        statusEl.textContent = 'อ่านสลิปไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ API Key / Deploy V2.3.4');
         showToast(err.message || 'AI อ่านสลิปไม่สำเร็จ');
       } finally {
         btn.disabled = false;
